@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>EquiWork // Terminal of Truth</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #000; --text: #fff; --accent: #22c55e; --border: #1a1a1a; }
+        .light-mode { --bg: #fdfdfd; --text: #000; --accent: #16a34a; --border: #e5e7eb; }
+        
+        body { 
+            font-family: 'JetBrains Mono', monospace; 
+            background-color: var(--bg); 
+            color: var(--text); 
+            transition: background 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .terminal-only { display: block; }
+        .roadmap-only { display: none; }
+        
+        .light-mode .terminal-only { display: none; }
+        .light-mode .roadmap-only { display: block; }
+
+        .glow { text-shadow: 0 0 10px rgba(34, 197, 94, 0.4); }
+        .border-main { border: 1px solid var(--border); }
+        
+        /* Тот самый стиль слогана */
+        .slogan { font-size: 4rem; font-weight: 700; letter-spacing: -0.05em; line-height: 1; }
+    </style>
+</head>
+<body class="p-8 md:p-12 min-h-screen">
+    
+    <header class="flex justify-between items-start mb-16">
+        <div>
+            <h1 class="text-sm font-bold uppercase tracking-[0.2em] text-[var(--accent)] glow">EquiWork // Status</h1>
+            <p class="text-[10px] opacity-40 mt-1">ID: maxmaildirect-7234</p>
+        </div>
+        <button onclick="toggleLight()" class="px-5 py-2 border-main text-[10px] font-bold uppercase hover:bg-[var(--accent)] hover:text-black transition-all">
+            💡 Включить свет
+        </button>
+    </header>
+
+    <div class="terminal-only max-w-4xl mx-auto mt-20">
+        <h2 class="slogan mb-12 uppercase">Терминал истины<span class="text-[var(--accent)]">.</span></h2>
+        <div id="simple-stream" class="space-y-6 border-l-2 border-[var(--border)] pl-8">
+            <p class="text-zinc-600 italic text-sm animate-pulse">Сканирование эфира...</p>
+        </div>
+    </div>
+
+    <div class="roadmap-only animate-in fade-in duration-700">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-16">
+            <div class="lg:col-span-2">
+                <h2 class="text-4xl font-bold mb-10 uppercase tracking-tighter">Кормушка событий</h2>
+                <div id="detailed-stream" class="space-y-4"></div>
+            </div>
+            <div>
+                <h2 class="text-xl font-bold mb-8 uppercase tracking-tighter border-b pb-2">Roadmap v2.2</h2>
+                <div class="space-y-10 ml-2 border-l border-[var(--border)] pl-6">
+                    <div class="relative">
+                        <div class="absolute -left-[31px] top-1 w-4 h-4 bg-[var(--accent)] rounded-full"></div>
+                        <h3 class="font-bold text-xs uppercase">Phase 0: Genesis</h3>
+                        <p class="text-[10px] opacity-60 mt-1">Инфраструктура Vercel Pro + CAP Node. (ONLINE)</p>
+                    </div>
+                    <div class="relative">
+                        <div class="absolute -left-[31px] top-1 w-4 h-4 bg-zinc-300 rounded-full border"></div>
+                        <h3 class="font-bold text-xs uppercase opacity-40">Phase 1: Glass Safe</h3>
+                        <p class="text-[10px] opacity-40 mt-1">Авто-аттестация GitHub коммитов.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleLight() {
+            const isLight = document.body.classList.toggle('light-mode');
+            const btn = document.querySelector('button');
+            btn.innerText = isLight ? '🌑 Выключить свет' : '💡 Включить свет';
+        }
+
+        async function updateData() {
+            try {
+                const r = await fetch('evidence.json');
+                const data = await r.json();
+                
+                // Обновляем простой терминал
+                const simple = document.getElementById('simple-stream');
+                simple.innerHTML = data.slice(-3).reverse().map(e => `
+                    <div class="mb-4">
+                        <div class="text-[10px] text-[var(--accent)] mb-1 font-bold">${e.predicate} // ${e.timestamp}</div>
+                        <div class="text-sm opacity-80">${e.subject}</div>
+                        <div class="text-[9px] opacity-30 mt-1 font-mono">${e.agreement_hash}</div>
+                    </div>
+                `).join('');
+
+                // Обновляем детальную кормушку
+                const detailed = document.getElementById('detailed-stream');
+                detailed.innerHTML = data.slice().reverse().map(e => `
+                    <div class="border-main p-6 hover:border-[var(--accent)] transition-all mb-4">
+                        <div class="flex justify-between text-[9px] mb-3 opacity-50 font-bold">
+                            <span>${e.predicate}</span>
+                            <span>${e.timestamp}</span>
+                        </div>
+                        <h4 class="text-md font-bold">${e.subject}</h4>
+                    </div>
+                `).join('');
+            } catch (e) { console.log("Waiting for data..."); }
+        }
+
+        setInterval(updateData, 3000);
+        updateData();
+    </script>
+</body>
+</html>
